@@ -1,0 +1,201 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+
+public class HospitalManagementSystem extends JFrame {
+    CardLayout cardLayout;
+    JPanel contentPanel;
+
+    // Store patients, staff & appointments
+    java.util.List<String> patients = new ArrayList<>();
+    java.util.List<String> staff = new ArrayList<>();
+    java.util.List<String> appointments = new ArrayList<>();
+
+    public HospitalManagementSystem() {
+        setTitle("🏥 Hospital Management System");
+        setSize(850, 550);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        // 🎨 Colors
+        Color bgColor = new Color(230, 245, 255);
+        Color sideColor = new Color(50, 90, 150);
+        Color btnColor = new Color(70, 130, 180);
+
+        // Left side menu
+        JPanel menuPanel = new JPanel();
+        menuPanel.setLayout(new GridLayout(6, 1, 10, 10));
+        menuPanel.setBackground(sideColor);
+
+        JButton patientBtn = new JButton("👩 Patient");
+        JButton appointBtn = new JButton("📅 Appointment");
+        JButton billingBtn = new JButton("💰 Billing");
+        JButton staffBtn = new JButton("👨‍⚕️ Staff");
+        JButton exitBtn = new JButton("❌ Exit");
+
+        JButton[] buttons = {patientBtn, appointBtn, billingBtn, staffBtn, exitBtn};
+        for (JButton b : buttons) {
+            b.setBackground(btnColor);
+            b.setForeground(Color.WHITE);
+            b.setFont(new Font("Arial", Font.BOLD, 16));
+            menuPanel.add(b);
+        }
+        add(menuPanel, BorderLayout.WEST);
+
+        // Main content area
+        contentPanel = new JPanel();
+        cardLayout = new CardLayout();
+        contentPanel.setLayout(cardLayout);
+        contentPanel.setBackground(bgColor);
+
+        // Add panels
+        contentPanel.add(patientPanel(bgColor), "Patient");
+        contentPanel.add(appointmentPanel(bgColor), "Appointment");
+        contentPanel.add(billingPanel(bgColor), "Billing");
+        contentPanel.add(staffPanel(bgColor), "Staff");
+
+        add(contentPanel, BorderLayout.CENTER);
+
+        // Button actions
+        patientBtn.addActionListener(e -> cardLayout.show(contentPanel, "Patient"));
+        appointBtn.addActionListener(e -> cardLayout.show(contentPanel, "Appointment"));
+        billingBtn.addActionListener(e -> cardLayout.show(contentPanel, "Billing"));
+        staffBtn.addActionListener(e -> cardLayout.show(contentPanel, "Staff"));
+        exitBtn.addActionListener(e -> System.exit(0));
+    }
+
+    // 👩 Patient Panel
+    private JPanel patientPanel(Color bg) {
+        JPanel panel = new JPanel(new GridLayout(5, 2, 10, 10));
+        panel.setBackground(bg);
+        JLabel l1 = new JLabel("Patient Name:");
+        JTextField nameField = new JTextField();
+        JLabel l2 = new JLabel("Age:");
+        JTextField ageField = new JTextField();
+        JLabel l3 = new JLabel("Disease:");
+        JTextField diseaseField = new JTextField();
+        JButton saveBtn = new JButton("Save Patient");
+
+        panel.add(l1); panel.add(nameField);
+        panel.add(l2); panel.add(ageField);
+        panel.add(l3); panel.add(diseaseField);
+        panel.add(new JLabel()); panel.add(saveBtn);
+
+        saveBtn.addActionListener(e -> {
+            String data = nameField.getText() + " (Age: " + ageField.getText() + ") - " + diseaseField.getText();
+            patients.add(data);
+            JOptionPane.showMessageDialog(this, "✅ Patient Registered!");
+            nameField.setText(""); ageField.setText(""); diseaseField.setText("");
+        });
+
+        return panel;
+    }
+
+    // 📅 Appointment Panel (with list + count)
+    private JPanel appointmentPanel(Color bg) {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBackground(bg);
+
+        // Top input form
+        JPanel form = new JPanel(new GridLayout(4, 2, 10, 10));
+        form.setBackground(bg);
+        JLabel l1 = new JLabel("Patient Name:");
+        JTextField nameField = new JTextField();
+        JLabel l2 = new JLabel("Doctor:");
+        String[] doctors = {"Dr. Smith", "Dr. Johnson", "Dr. Patel", "Dr. Lee"};
+        JComboBox<String> doctorBox = new JComboBox<>(doctors);
+        JLabel l3 = new JLabel("Date:");
+        JTextField dateField = new JTextField("dd-mm-yyyy");
+        JButton saveBtn = new JButton("Book Appointment");
+
+        form.add(l1); form.add(nameField);
+        form.add(l2); form.add(doctorBox);
+        form.add(l3); form.add(dateField);
+        form.add(new JLabel()); form.add(saveBtn);
+
+        // Center - Appointment list
+        DefaultListModel<String> listModel = new DefaultListModel<>();
+        JList<String> appointList = new JList<>(listModel);
+        appointList.setFont(new Font("Arial", Font.PLAIN, 14));
+        JScrollPane scrollPane = new JScrollPane(appointList);
+
+        // Bottom - Appointment count
+        JLabel countLabel = new JLabel("Total Appointments: 0");
+        countLabel.setFont(new Font("Arial", Font.BOLD, 14));
+
+        panel.add(form, BorderLayout.NORTH);
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(countLabel, BorderLayout.SOUTH);
+
+        saveBtn.addActionListener(e -> {
+            String data = nameField.getText() + " with " +
+                    doctorBox.getSelectedItem() + " on " + dateField.getText();
+            appointments.add(data);
+            listModel.addElement(data);
+            countLabel.setText("Total Appointments: " + appointments.size());
+            JOptionPane.showMessageDialog(this, "✅ Appointment Booked!");
+            nameField.setText(""); dateField.setText("dd-mm-yyyy");
+        });
+
+        return panel;
+    }
+
+    // 💰 Billing Panel
+    private JPanel billingPanel(Color bg) {
+        JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
+        panel.setBackground(bg);
+        JLabel l1 = new JLabel("Patient Name:");
+        JTextField nameField = new JTextField();
+        JLabel l2 = new JLabel("Treatment Cost:");
+        JTextField costField = new JTextField();
+        JLabel l3 = new JLabel("Medicine Cost:");
+        JTextField medField = new JTextField();
+        JButton calcBtn = new JButton("Generate Bill");
+
+        panel.add(l1); panel.add(nameField);
+        panel.add(l2); panel.add(costField);
+        panel.add(l3); panel.add(medField);
+        panel.add(new JLabel()); panel.add(calcBtn);
+
+        calcBtn.addActionListener(e -> {
+            try {
+                double treatment = Double.parseDouble(costField.getText());
+                double meds = Double.parseDouble(medField.getText());
+                double subtotal = treatment + meds;
+                double tax = subtotal * 0.05; // 5% tax
+                double total = subtotal + tax;
+                JOptionPane.showMessageDialog(this,
+                        "Bill for " + nameField.getText() +
+                        "\nTreatment: ₹" + treatment +
+                        "\nMedicine: ₹" + meds +
+                        "\nTax (5%): ₹" + tax +
+                        "\n------------------" +
+                        "\nTotal: ₹" + total);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "❌ Enter valid numbers!");
+            }
+        });
+
+        return panel;
+    }
+
+    // 👨‍⚕️ Staff Panel
+    private JPanel staffPanel(Color bg) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(bg);
+        staff.add("Dr. Smith - Cardiologist");
+        staff.add("Dr. Johnson - Surgeon");
+        staff.add("Nurse Mary");
+        staff.add("Nurse David");
+        JList<String> staffList = new JList<>(staff.toArray(new String[0]));
+        staffList.setFont(new Font("Arial", Font.PLAIN, 16));
+        panel.add(new JScrollPane(staffList), BorderLayout.CENTER);
+        return panel;
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new HospitalManagementSystem().setVisible(true));
+    }
+}
